@@ -8,6 +8,8 @@ interface User {
   full_name: string;
   is_superuser: boolean;
   role: string;
+  phone_number?: string;
+  profile_image?: string;
 }
 
 interface AuthState {
@@ -24,8 +26,8 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isAuthenticated: false,
       login: (user) => {
-        // Clear guest session on login (cart will be merged via API)
-        sessionManager.clearSession();
+        // Don't clear session here - let Login component handle it after merge
+        // Session will be cleared after cart merge completes
         set({ user, isAuthenticated: true });
       },
       logout: () => {

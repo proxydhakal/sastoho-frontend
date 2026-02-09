@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { userAPI } from '../../lib/api';
 import { useAuthStore } from '../../store/authStore';
 
 export default function AdminProfile() {
-  const queryClient = useQueryClient();
-  const { user, updateUser } = useAuthStore();
+  const { user } = useAuthStore();
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordData, setPasswordData] = useState({
     current_password: '',

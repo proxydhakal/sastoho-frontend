@@ -6,7 +6,6 @@ import { ROUTES } from './lib/constants';
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
-import AuthLayout from './layouts/AuthLayout';
 import AdminLayout from './layouts/AdminLayout';
 import DocumentHead from './components/DocumentHead';
 

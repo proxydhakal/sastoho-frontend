@@ -22,7 +22,7 @@ export default function AdminDashboard() {
     },
   });
 
-  const { data: recentOrders = [], isLoading: ordersLoading } = useQuery({
+  const { data: recentOrders = [], isLoading: _ordersLoading } = useQuery({
     queryKey: ['admin-recent-orders'],
     queryFn: async () => {
       const res = await ordersAPI.getAllOrders({ limit: 5 });

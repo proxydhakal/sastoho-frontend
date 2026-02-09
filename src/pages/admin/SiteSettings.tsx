@@ -53,11 +53,11 @@ export default function AdminSiteSettings() {
       };
       return siteConfigAPI.updateConfig({
         site_title: data.site_title,
-        meta_description: data.meta_description || null,
-        meta_keywords: data.meta_keywords || null,
-        contact_email: data.contact_email || null,
-        contact_phone: data.contact_phone || null,
-        contact_address: data.contact_address || null,
+        meta_description: data.meta_description || undefined,
+        meta_keywords: data.meta_keywords || undefined,
+        contact_email: data.contact_email || undefined,
+        contact_phone: data.contact_phone || undefined,
+        contact_address: data.contact_address || undefined,
         social_links,
       });
     },

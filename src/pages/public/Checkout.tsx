@@ -30,7 +30,6 @@ export default function Checkout() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuthStore();
-  const sessionId = localStorage.getItem('session_id');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
   const [useCustomAddress, setUseCustomAddress] = useState(false);
@@ -51,7 +50,7 @@ export default function Checkout() {
     queryKey: ['cart'],
     queryFn: async () => {
       try {
-        const res = await cartAPI.getCart(isAuthenticated ? undefined : sessionId || undefined);
+        const res = await cartAPI.getCart();
         return res.data;
       } catch (error: any) {
         if (error.response?.status === 404) {
@@ -205,8 +204,6 @@ export default function Checkout() {
       </div>
     );
   }
-
-  const selectedAddress = addresses.find((a: Address) => a.id === selectedAddressId);
 
   return (
     <div className="bg-gray-50 min-h-screen">

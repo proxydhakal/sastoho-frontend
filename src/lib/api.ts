@@ -133,7 +133,17 @@ export const productsAPI = {
     flash_deals_only?: boolean;
     trending_only?: boolean;
   }) => {
-    return apiClient.get(`${API_V1}/catalog/products`, { params });
+    // Normalize boolean parameters - axios serializes booleans as "true"/"false" strings
+    // Backend expects string "true"/"false" or "1"/"0", so this should work correctly
+    const normalizedParams: any = { ...params };
+    if (normalizedParams.flash_deals_only !== undefined) {
+      // Convert boolean to string for consistent handling
+      normalizedParams.flash_deals_only = normalizedParams.flash_deals_only ? 'true' : 'false';
+    }
+    if (normalizedParams.trending_only !== undefined) {
+      normalizedParams.trending_only = normalizedParams.trending_only ? 'true' : 'false';
+    }
+    return apiClient.get(`${API_V1}/catalog/products`, { params: normalizedParams });
   },
 
   getProduct: async (slug: string) => {
@@ -193,20 +203,20 @@ export const productsAPI = {
     return apiClient.patch(`${API_V1}/catalog/images/${imageId}/set-main`);
   },
 
-  updateCategory: async (id: number, data: { name?: string; description?: string; image_url?: string; icon?: string; parent_id?: number }) => {
-    return apiClient.patch(`${API_V1}/catalog/categories/${id}`, data);
+  updateCategory: async (slug: string, data: { name?: string; description?: string; image_url?: string; icon?: string; parent_id?: number }) => {
+    return apiClient.patch(`${API_V1}/catalog/categories/${slug}`, data);
   },
 
-  uploadCategoryImage: async (categoryId: number, file: File) => {
+  uploadCategoryImage: async (slug: string, file: File) => {
     const formData = new FormData();
     formData.append('file', file);
-    return apiClient.post(`${API_V1}/catalog/categories/${categoryId}/upload-image`, formData, {
+    return apiClient.post(`${API_V1}/catalog/categories/${slug}/upload-image`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
 
-  deleteCategory: async (id: number) => {
-    return apiClient.delete(`${API_V1}/catalog/categories/${id}`);
+  deleteCategory: async (slug: string) => {
+    return apiClient.delete(`${API_V1}/catalog/categories/${slug}`);
   },
 };
 

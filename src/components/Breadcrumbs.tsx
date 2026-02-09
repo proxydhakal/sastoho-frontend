@@ -16,7 +16,7 @@ export default function Breadcrumbs() {
 
   // Build breadcrumbs based on current path
   let currentPath = '';
-  pathnames.forEach((pathname, index) => {
+  pathnames.forEach((pathname) => {
     currentPath += `/${pathname}`;
     
     // Map paths to readable labels

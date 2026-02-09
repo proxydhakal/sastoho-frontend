@@ -4,23 +4,32 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { productsAPI, cartAPI } from '../../lib/api';
 import { useAuthStore } from '../../store/authStore';
 import { sessionManager } from '../../lib/sessionManager';
-import { ROUTES, API_URL } from '../../lib/constants';
+import { API_URL } from '../../lib/constants';
 import SuccessModal from '../../components/SuccessModal';
 
 export default function ProductList() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const { isAuthenticated } = useAuthStore();
+  useAuthStore();
 
   const page = parseInt(searchParams.get('page') || '1');
   const categorySlug = searchParams.get('category') || undefined;
   const search = searchParams.get('search') || '';
-  const flashDeals = searchParams.get('flash_deals') === 'true';
-  const trending = searchParams.get('trending') === 'true';
+  
+  // Handle flash_deals parameter: accept 'true', '1', or 'yes' as true
+  const flashDealsParam = searchParams.get('flash_deals');
+  const flashDeals = flashDealsParam === 'true' || flashDealsParam === '1' || flashDealsParam === 'yes';
+  
+  // Handle trending parameter: accept 'true', '1', or 'yes' as true
+  const trendingParam = searchParams.get('trending');
+  const trending = trendingParam === 'true' || trendingParam === '1' || trendingParam === 'yes';
+  
+  // Note: If parameter is '0' or 'false', it will be false (correct behavior)
+  
   const limit = 12;
 
   const [searchInput, setSearchInput] = useState(search);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [_mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [addedProductName, setAddedProductName] = useState('');
 
@@ -45,8 +54,10 @@ export default function ProductList() {
         limit,
         category_slug: categorySlug,
         search: search || undefined,
-        flash_deals_only: flashDeals || undefined,
-        trending_only: trending || undefined,
+        // Always send boolean values (true/false), not undefined
+        // Backend will handle conversion from boolean to proper filter
+        flash_deals_only: flashDeals ? true : undefined,
+        trending_only: trending ? true : undefined,
       });
       return res.data;
     },

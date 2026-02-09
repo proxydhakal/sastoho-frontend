@@ -8,7 +8,7 @@ import LogoutConfirmModal from '../components/LogoutConfirmModal';
 
 export default function AdminLayout() {
   const { logout, user } = useAuthStore();
-  const { logoUrl, siteTitle } = useSiteConfig();
+  useSiteConfig();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);

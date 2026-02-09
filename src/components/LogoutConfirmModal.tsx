@@ -1,5 +1,3 @@
-import { Fragment } from 'react';
-
 interface LogoutConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;

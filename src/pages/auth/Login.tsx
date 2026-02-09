@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../store/authStore';
 import { authAPI, cartAPI } from '../../lib/api';
 import { sessionManager } from '../../lib/sessionManager';
@@ -15,6 +16,7 @@ export default function Login() {
   
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,18 +27,34 @@ export default function Login() {
       const response = await authAPI.login(email, password);
       const user = response.data.user;
       
-      // Merge guest cart into user cart if session exists
-      if (sessionManager.hasSession()) {
-        const sessionId = sessionManager.getSessionId();
+      // Get session ID BEFORE login() (login might clear it)
+      const sessionId = sessionManager.hasSession() ? sessionManager.getSessionId() : null;
+      
+      // Login user first (sets authentication state)
+      login(user);
+      
+      // Now merge cart if session existed
+      if (sessionId) {
         try {
-          await cartAPI.mergeCart(sessionId);
-        } catch (mergeError) {
+          const mergedCart = await cartAPI.mergeCart(sessionId);
+          // Update cart in query cache with merged result
+          queryClient.setQueryData(['cart'], mergedCart.data);
+          queryClient.invalidateQueries({ queryKey: ['cart'] });
+        } catch (mergeError: any) {
           // Log but don't fail login if merge fails
-          console.warn('Failed to merge cart:', mergeError);
+          console.error('Failed to merge cart:', mergeError);
+          // Still invalidate cart to fetch user's cart
+          queryClient.invalidateQueries({ queryKey: ['cart'] });
+        } finally {
+          // Clear session AFTER merge completes (success or failure)
+          sessionManager.clearSession();
         }
+      } else {
+        // No session cart, just refresh user cart and clear session
+        queryClient.invalidateQueries({ queryKey: ['cart'] });
+        sessionManager.clearSession();
       }
       
-      login(user);
       navigate(ROUTES.HOME);
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Invalid credentials');

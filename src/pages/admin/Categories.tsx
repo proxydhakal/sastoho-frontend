@@ -46,7 +46,7 @@ export default function AdminCategories() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: Partial<CategoryForm>) => productsAPI.createCategory(data),
+    mutationFn: (data: CategoryForm) => productsAPI.createCategory({ name: data.name, description: data.description || undefined, icon: data.icon || undefined }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-categories'] });
       closeModal();

@@ -1,14 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { wishlistAPI, cartAPI } from '../../lib/api';
 import { useAuthStore } from '../../store/authStore';
 import { ROUTES } from '../../lib/constants';
 
 export default function Wishlist() {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
-  const sessionId = localStorage.getItem('session_id');
 
   const { data: wishlist, isLoading } = useQuery({
     queryKey: ['wishlist'],
@@ -30,7 +28,7 @@ export default function Wishlist() {
 
   const addToCartMutation = useMutation({
     mutationFn: async (variantId: number) => {
-      return cartAPI.addItem(variantId, 1, isAuthenticated ? undefined : sessionId || undefined);
+      return cartAPI.addItem(variantId, 1);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] });

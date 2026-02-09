@@ -21,7 +21,7 @@ export default function Cart() {
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
   const [voucherError, setVoucherError] = useState<string | null>(null);
 
-  const { data: cart, isLoading, error } = useQuery({
+  const { data: cart, isLoading } = useQuery({
     queryKey: ['cart'],
     queryFn: async () => {
       try {
